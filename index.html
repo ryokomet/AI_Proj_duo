@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A simple planner for organizing study subjects and tasks.">
+  <title>Student Study Planner</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <p class="eyebrow">Your schoolwork, in one place</p>
+      <h1>Student Study Planner</h1>
+    </header>
+
+    <section class="progress-card" aria-labelledby="progress-title">
+      <div class="progress-copy">
+        <div>
+          <p class="eyebrow">A little progress adds up</p>
+          <h2 id="progress-title">Study progress</h2>
+        </div>
+        <span class="progress-value">0%</span>
+      </div>
+      <div class="progress-track" role="progressbar" aria-label="Study progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div class="progress-fill"></div>
+      </div>
+      <p class="progress-note">Your progress will appear here.</p>
+    </section>
+
+    <div class="planner-layout">
+      <aside class="panel subjects-panel" aria-labelledby="subjects-title">
+        <div class="panel-heading">
+          <p class="eyebrow">Stay organized</p>
+          <h2 id="subjects-title">Subjects</h2>
+        </div>
+        <p class="empty-message">Your subjects will appear here.</p>
+      </aside>
+
+      <main class="panel tasks-panel" aria-labelledby="tasks-title">
+        <div class="panel-heading">
+          <p class="eyebrow">Plan your next steps</p>
+          <h2 id="tasks-title">Tasks</h2>
+        </div>
+        <p class="empty-message">Your tasks will appear here.</p>
+      </main>
+    </div>
+
+    <footer class="site-footer">One step at a time.</footer>
+  </div>
+</body>
+</html>
