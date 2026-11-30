@@ -154,7 +154,7 @@ h2 {
   transition: width 180ms ease;
 }
 
-.progress-note, .empty-message {
+.progress-note {
   margin: 0;
   color: var(--muted);
   font-size: 0.9rem;
@@ -176,18 +176,6 @@ h2 {
   margin-bottom: 28px;
   padding-bottom: 18px;
   border-bottom: 1px solid var(--line);
-}
-
-.empty-message {
-  display: flex;
-  min-height: 122px;
-  align-items: center;
-  justify-content: center;
-  padding: 18px;
-  border: 1px dashed #d9e2dc;
-  border-radius: 12px;
-  background: #fbfcfb;
-  text-align: center;
 }
 
 .visually-hidden {

@@ -22,7 +22,7 @@ function loadData() {
       subjects: Array.isArray(parsedData.subjects) ? parsedData.subjects : [],
       tasks: Array.isArray(parsedData.tasks) ? parsedData.tasks : []
     };
-  } catch (error) {
+  } catch {
     return { subjects: [], tasks: [] };
   }
 }
@@ -205,7 +205,6 @@ function addTaskFormField(form, labelText, field, fieldName) {
   label.append(field);
   field.name = fieldName;
   form.append(label);
-  return field;
 }
 
 // Turn a saved date into a friendly month, day, and year label.
