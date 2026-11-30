@@ -11,8 +11,22 @@
 <body>
   <div class="page-shell">
     <header class="site-header">
-      <p class="eyebrow">Your schoolwork, in one place</p>
-      <h1>Student Study Planner</h1>
+      <div class="site-header-row">
+        <div>
+          <p class="eyebrow">Your schoolwork, in one place</p>
+          <h1>Student Study Planner</h1>
+        </div>
+        <div class="missed-reminders">
+          <button class="missed-bell" id="missed-bell" type="button" aria-label="Show missed tasks" aria-expanded="false" aria-controls="missed-popover">
+            <span aria-hidden="true">🔔</span>
+            <span class="missed-count" id="missed-count" aria-live="polite">0</span>
+          </button>
+          <section class="missed-popover" id="missed-popover" aria-labelledby="missed-title" hidden>
+            <h2 id="missed-title">Missed tasks</h2>
+            <ul class="missed-list" id="missed-list"></ul>
+          </section>
+        </div>
+      </div>
     </header>
 
     <section class="progress-card" aria-labelledby="progress-title">

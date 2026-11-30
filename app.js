@@ -46,6 +46,66 @@ function renderProgress() {
   progressTrack.querySelector('.progress-fill').style.width = `${percentage}%`;
 }
 
+// Return today's date in the same format used by date inputs.
+function getTodayDate() {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, '0');
+  const day = String(today.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+// Check whether a task is overdue and still unfinished.
+function isTaskMissed(task) {
+  return Boolean(task.dueDate && task.dueDate < getTodayDate() && task.done !== true);
+}
+
+// Refresh the bell count and its list of missed tasks.
+function renderMissedReminder() {
+  const today = getTodayDate();
+  const missedTasks = plannerData.tasks
+    .filter((task) => task.dueDate && task.dueDate < today && task.done !== true)
+    .sort((first, second) => first.dueDate.localeCompare(second.dueDate));
+  const missedCount = document.getElementById('missed-count');
+  const missedList = document.getElementById('missed-list');
+  const bellButton = document.getElementById('missed-bell');
+
+  missedCount.textContent = missedTasks.length;
+  bellButton.setAttribute(
+    'aria-label',
+    `Show ${missedTasks.length} missed ${missedTasks.length === 1 ? 'task' : 'tasks'}`
+  );
+  missedList.replaceChildren();
+
+  if (missedTasks.length === 0) {
+    const emptyMessage = document.createElement('li');
+    emptyMessage.className = 'missed-empty';
+    emptyMessage.textContent = 'No missed tasks. You are all caught up.';
+    missedList.append(emptyMessage);
+    return;
+  }
+
+  missedTasks.forEach((task) => {
+    const item = document.createElement('li');
+    const title = document.createElement('p');
+    title.className = 'missed-task-title';
+    title.textContent = task.title;
+    const details = document.createElement('p');
+    details.className = 'missed-task-details';
+    details.textContent = `${task.subject || task.subjectName || 'No subject'} · Due ${formatDueDate(task.dueDate)}`;
+    item.append(title, details);
+    missedList.append(item);
+  });
+}
+
+// Show or hide the list of missed tasks when the bell is clicked.
+function toggleMissedList() {
+  const bellButton = document.getElementById('missed-bell');
+  const missedPopover = document.getElementById('missed-popover');
+  missedPopover.hidden = !missedPopover.hidden;
+  bellButton.setAttribute('aria-expanded', String(!missedPopover.hidden));
+}
+
 // Show a short message under the subject form.
 function showSubjectMessage(message) {
   document.getElementById('subject-message').textContent = message;
@@ -269,6 +329,7 @@ function renderTasks() {
     item.className = 'task-item';
     item.dataset.index = index;
     item.classList.toggle('is-complete', task.done === true);
+    item.classList.toggle('is-missed', isTaskMissed(task));
 
     if (editingTaskIndex === index) {
       item.append(createTaskEditForm(task, index));
@@ -331,6 +392,7 @@ function renderTasks() {
   });
 
   renderProgress();
+  renderMissedReminder();
 }
 
 // Add a task after checking its title and subject.
@@ -493,7 +555,9 @@ function handleTaskCompletion(event) {
   plannerData.tasks[taskIndex].done = checkbox.checked;
   saveData(plannerData);
   checkbox.closest('.task-item').classList.toggle('is-complete', checkbox.checked);
+  checkbox.closest('.task-item').classList.toggle('is-missed', isTaskMissed(plannerData.tasks[taskIndex]));
   renderProgress();
+  renderMissedReminder();
 }
 
 // Add a subject after checking that its name is valid and unique.
@@ -626,5 +690,6 @@ document.getElementById('task-list').addEventListener('click', handleTaskActions
 document.getElementById('task-list').addEventListener('submit', editTask);
 document.getElementById('task-list').addEventListener('change', handleTaskCompletion);
 document.getElementById('task-priority-filter').addEventListener('change', renderTasks);
+document.getElementById('missed-bell').addEventListener('click', toggleMissedList);
 updateTaskSubjectOptions();
 renderSubjects();
