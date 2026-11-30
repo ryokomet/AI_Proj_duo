@@ -70,11 +70,26 @@
               </select>
             </div>
           </div>
+          <label for="task-priority">Priority</label>
+          <select id="task-priority" name="priority">
+            <option value="high">High</option>
+            <option value="medium" selected>Medium</option>
+            <option value="low">Low</option>
+          </select>
           <label for="task-notes">Notes <span class="optional-label">(optional)</span></label>
           <textarea id="task-notes" name="notes" rows="3" maxlength="500" placeholder="Add any helpful details"></textarea>
           <button class="primary-button task-submit" type="submit">Add task</button>
         </form>
         <p class="form-message" id="task-message" aria-live="polite"></p>
+        <div class="task-filter">
+          <label for="task-priority-filter">Show priority</label>
+          <select id="task-priority-filter">
+            <option value="all">All</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+        </div>
         <div class="task-list" id="task-list" aria-label="Tasks sorted by due date with subject labels"></div>
       </main>
     </div>

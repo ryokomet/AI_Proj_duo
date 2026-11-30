@@ -6,6 +6,7 @@ const plannerData = {
 let editingSubjectIndex = null;
 let editingTaskIndex = null;
 const taskTypes = ['assignment', 'quiz', 'reviewer', 'exam'];
+const taskPriorities = ['high', 'medium', 'low'];
 
 // Load saved planner data from the browser, or use empty starter data.
 function loadData() {
@@ -207,7 +208,19 @@ function createTaskEditForm(task, taskIndex) {
   });
   typeSelect.value = task.type || 'assignment';
   typeLabel.append(typeSelect);
-  row.append(subjectLabel, typeLabel);
+  const priorityLabel = document.createElement('label');
+  priorityLabel.textContent = 'Priority';
+  const prioritySelect = document.createElement('select');
+  prioritySelect.name = 'priority';
+  taskPriorities.forEach((priority) => {
+    const option = document.createElement('option');
+    option.value = priority;
+    option.textContent = priority[0].toUpperCase() + priority.slice(1);
+    prioritySelect.append(option);
+  });
+  prioritySelect.value = task.priority || 'medium';
+  priorityLabel.append(prioritySelect);
+  row.append(subjectLabel, typeLabel, priorityLabel);
   form.append(row);
 
   const notes = document.createElement('textarea');
@@ -239,8 +252,19 @@ function renderTasks() {
       const secondDate = second.task.dueDate || '9999-12-31';
       return firstDate.localeCompare(secondDate) || first.index - second.index;
     });
+  const selectedPriority = document.getElementById('task-priority-filter').value;
+  const visibleTasks = sortedTasks.filter(({ task }) => (
+    selectedPriority === 'all' || (task.priority || 'medium') === selectedPriority
+  ));
 
-  sortedTasks.forEach(({ task, index }) => {
+  if (plannerData.tasks.length > 0 && visibleTasks.length === 0) {
+    const message = document.createElement('p');
+    message.className = 'no-tasks-match';
+    message.textContent = 'No tasks match this priority.';
+    taskList.append(message);
+  }
+
+  visibleTasks.forEach(({ task, index }) => {
     const item = document.createElement('article');
     item.className = 'task-item';
     item.dataset.index = index;
@@ -273,11 +297,15 @@ function renderTasks() {
     const type = document.createElement('span');
     type.className = 'task-type';
     type.textContent = task.type;
+    const priority = task.priority || 'medium';
+    const priorityLabel = document.createElement('span');
+    priorityLabel.className = `task-priority priority-${priority}`;
+    priorityLabel.textContent = priority[0].toUpperCase() + priority.slice(1);
     const dueDate = document.createElement('time');
     dueDate.className = 'task-due-date';
     dueDate.dateTime = task.dueDate || '';
     dueDate.textContent = formatDueDate(task.dueDate);
-    meta.append(subject, type, dueDate);
+    meta.append(subject, type, priorityLabel, dueDate);
     textBlock.append(title, meta);
 
     const actions = document.createElement('div');
@@ -312,6 +340,7 @@ function addTask(event) {
   const title = form.elements.title.value.trim();
   const subject = form.elements.subject.value;
   const type = form.elements.type.value;
+  const priority = form.elements.priority.value;
   const dueDate = form.elements.dueDate.value;
 
   if (!title) {
@@ -332,6 +361,12 @@ function addTask(event) {
     return;
   }
 
+  if (!taskPriorities.includes(priority)) {
+    showTaskMessage('Please choose a priority.');
+    form.elements.priority.focus();
+    return;
+  }
+
   if (!dueDate) {
     showTaskMessage('Please choose a due date.');
     form.elements.dueDate.focus();
@@ -342,6 +377,7 @@ function addTask(event) {
     title,
     subject,
     type,
+    priority,
     dueDate,
     notes: form.elements.notes.value.trim(),
     done: false
@@ -366,6 +402,7 @@ function editTask(event) {
   const title = form.elements.title.value.trim();
   const subject = form.elements.subject.value;
   const type = form.elements.type.value;
+  const priority = form.elements.priority.value;
   const dueDate = form.elements.dueDate.value;
 
   if (!title) {
@@ -386,6 +423,12 @@ function editTask(event) {
     return;
   }
 
+  if (!taskPriorities.includes(priority)) {
+    showTaskMessage('Please choose a priority.');
+    form.elements.priority.focus();
+    return;
+  }
+
   if (!dueDate) {
     showTaskMessage('Please choose a due date.');
     form.elements.dueDate.focus();
@@ -397,6 +440,7 @@ function editTask(event) {
     title,
     subject,
     type,
+    priority,
     dueDate,
     notes: form.elements.notes.value.trim()
   };
@@ -581,5 +625,6 @@ document.getElementById('task-form').addEventListener('submit', addTask);
 document.getElementById('task-list').addEventListener('click', handleTaskActions);
 document.getElementById('task-list').addEventListener('submit', editTask);
 document.getElementById('task-list').addEventListener('change', handleTaskCompletion);
+document.getElementById('task-priority-filter').addEventListener('change', renderTasks);
 updateTaskSubjectOptions();
 renderSubjects();
