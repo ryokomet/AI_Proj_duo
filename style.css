@@ -96,6 +96,7 @@ h2 {
   height: 100%;
   border-radius: inherit;
   background: var(--green);
+  transition: width 180ms ease;
 }
 
 .progress-note, .empty-message {
@@ -301,6 +302,8 @@ h2 {
 
 .task-item { padding: 14px; border: 1px solid var(--line); border-radius: 11px; background: #fff; }
 .task-item-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.task-completion { width: 18px; height: 18px; flex: 0 0 auto; margin: 2px 0 0; accent-color: var(--green); cursor: pointer; }
+.task-text { flex: 1; min-width: 0; }
 .task-item-title { margin: 0; overflow-wrap: anywhere; font-size: 0.95rem; font-weight: 700; }
 .task-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 8px; }
 .task-subject, .task-type, .task-due-date { display: inline-block; border-radius: 99px; padding: 4px 9px; font-size: 0.75rem; font-weight: 700; }
@@ -309,6 +312,8 @@ h2 {
 .task-due-date { background: #fff4e4; color: #805723; }
 .task-notes { margin: 10px 0 0; color: var(--muted); font-size: 0.85rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .task-actions { display: flex; flex: 0 0 auto; gap: 5px; }
+.task-item.is-complete .task-item-title { opacity: 0.58; text-decoration: line-through; }
+.task-item.is-complete .task-meta, .task-item.is-complete .task-notes { opacity: 0.58; }
 .edit-task-form { margin-top: 12px; }
 .edit-task-actions { display: flex; gap: 7px; }
 .edit-task-actions .primary-button { min-height: 36px; }

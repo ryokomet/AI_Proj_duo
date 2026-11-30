@@ -31,6 +31,20 @@ function saveData(data) {
   localStorage.setItem('studentStudyPlanner', JSON.stringify(data));
 }
 
+// Update the progress bar and message from the task completion checkboxes.
+function renderProgress() {
+  const totalTasks = plannerData.tasks.length;
+  const completedTasks = plannerData.tasks.filter((task) => task.done === true).length;
+  const percentage = totalTasks === 0 ? 0 : Math.round((completedTasks / totalTasks) * 100);
+  const progressTrack = document.querySelector('.progress-track');
+
+  document.getElementById('progress-value').textContent = `${percentage}%`;
+  document.getElementById('progress-text').textContent =
+    `${completedTasks} of ${totalTasks} tasks done (${percentage}%)`;
+  progressTrack.setAttribute('aria-valuenow', percentage);
+  progressTrack.querySelector('.progress-fill').style.width = `${percentage}%`;
+}
+
 // Show a short message under the subject form.
 function showSubjectMessage(message) {
   document.getElementById('subject-message').textContent = message;
@@ -230,6 +244,7 @@ function renderTasks() {
     const item = document.createElement('article');
     item.className = 'task-item';
     item.dataset.index = index;
+    item.classList.toggle('is-complete', task.done === true);
 
     if (editingTaskIndex === index) {
       item.append(createTaskEditForm(task, index));
@@ -239,7 +254,14 @@ function renderTasks() {
 
     const itemHeading = document.createElement('div');
     itemHeading.className = 'task-item-heading';
+    const completionBox = document.createElement('input');
+    completionBox.type = 'checkbox';
+    completionBox.className = 'task-completion';
+    completionBox.checked = task.done === true;
+    completionBox.dataset.index = index;
+    completionBox.setAttribute('aria-label', `Mark ${task.title} as done`);
     const textBlock = document.createElement('div');
+    textBlock.className = 'task-text';
     const title = document.createElement('h3');
     title.className = 'task-item-title';
     title.textContent = task.title;
@@ -267,7 +289,7 @@ function renderTasks() {
     deleteButton.dataset.index = index;
     deleteButton.setAttribute('aria-label', `Delete ${task.title}`);
     actions.append(editButton, deleteButton);
-    itemHeading.append(textBlock, actions);
+    itemHeading.append(completionBox, textBlock, actions);
     item.append(itemHeading);
 
     if (task.notes) {
@@ -279,6 +301,8 @@ function renderTasks() {
 
     taskList.append(item);
   });
+
+  renderProgress();
 }
 
 // Add a task after checking its title and subject.
@@ -319,7 +343,8 @@ function addTask(event) {
     subject,
     type,
     dueDate,
-    notes: form.elements.notes.value.trim()
+    notes: form.elements.notes.value.trim(),
+    done: false
   });
   saveData(plannerData);
   form.reset();
@@ -410,6 +435,21 @@ function handleTaskActions(event) {
     showTaskMessage('');
     renderTasks();
   }
+}
+
+// Save a task's checked state and refresh the progress display.
+function handleTaskCompletion(event) {
+  const checkbox = event.target;
+
+  if (!checkbox.matches('.task-completion')) {
+    return;
+  }
+
+  const taskIndex = Number(checkbox.dataset.index);
+  plannerData.tasks[taskIndex].done = checkbox.checked;
+  saveData(plannerData);
+  checkbox.closest('.task-item').classList.toggle('is-complete', checkbox.checked);
+  renderProgress();
 }
 
 // Add a subject after checking that its name is valid and unique.
@@ -540,5 +580,6 @@ document.getElementById('subject-list').addEventListener('submit', editSubject);
 document.getElementById('task-form').addEventListener('submit', addTask);
 document.getElementById('task-list').addEventListener('click', handleTaskActions);
 document.getElementById('task-list').addEventListener('submit', editTask);
+document.getElementById('task-list').addEventListener('change', handleTaskCompletion);
 updateTaskSubjectOptions();
 renderSubjects();
