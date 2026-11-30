@@ -49,7 +49,31 @@
           <p class="eyebrow">Plan your next steps</p>
           <h2 id="tasks-title">Tasks</h2>
         </div>
-        <p class="empty-message">Your tasks will appear here.</p>
+        <form class="task-form" id="task-form">
+          <label for="task-title">Task title</label>
+          <input id="task-title" name="title" type="text" maxlength="100" placeholder="e.g. Read chapter 4">
+          <div class="task-form-row">
+            <div class="task-field">
+              <label for="task-subject">Subject</label>
+              <select id="task-subject" name="subject"></select>
+            </div>
+            <div class="task-field">
+              <label for="task-type">Type</label>
+              <select id="task-type" name="type">
+                <option value="">Choose a type</option>
+                <option value="assignment">Assignment</option>
+                <option value="quiz">Quiz</option>
+                <option value="reviewer">Reviewer</option>
+                <option value="exam">Exam</option>
+              </select>
+            </div>
+          </div>
+          <label for="task-notes">Notes <span class="optional-label">(optional)</span></label>
+          <textarea id="task-notes" name="notes" rows="3" maxlength="500" placeholder="Add any helpful details"></textarea>
+          <button class="primary-button task-submit" type="submit">Add task</button>
+        </form>
+        <p class="form-message" id="task-message" aria-live="polite"></p>
+        <div class="task-list" id="task-list" aria-label="Tasks by subject"></div>
       </main>
     </div>
 
