@@ -133,6 +133,21 @@ function addTaskFormField(form, labelText, field, fieldName) {
   return field;
 }
 
+// Turn a saved date into a friendly month, day, and year label.
+function formatDueDate(dateValue) {
+  if (!dateValue) {
+    return 'Due date not set';
+  }
+
+  const [year, month, day] = dateValue.split('-').map(Number);
+  const date = new Date(year, month - 1, day);
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric'
+  }).format(date);
+}
+
 // Build the inline form used to edit a task.
 function createTaskEditForm(task, taskIndex) {
   const form = document.createElement('form');
@@ -144,6 +159,12 @@ function createTaskEditForm(task, taskIndex) {
   title.maxLength = 100;
   title.value = task.title || '';
   addTaskFormField(form, 'Task title', title, 'title');
+
+  const dueDate = document.createElement('input');
+  dueDate.type = 'date';
+  dueDate.value = task.dueDate || '';
+  dueDate.required = true;
+  addTaskFormField(form, 'Due date', dueDate, 'dueDate');
 
   const row = document.createElement('div');
   row.className = 'task-form-row';
@@ -193,73 +214,70 @@ function createTaskEditForm(task, taskIndex) {
   return form;
 }
 
-// Draw tasks in groups labeled with their subject names.
+// Draw all tasks in due date order and show each task's subject.
 function renderTasks() {
   const taskList = document.getElementById('task-list');
   taskList.replaceChildren();
+  const sortedTasks = plannerData.tasks
+    .map((task, index) => ({ task, index }))
+    .sort((first, second) => {
+      const firstDate = first.task.dueDate || '9999-12-31';
+      const secondDate = second.task.dueDate || '9999-12-31';
+      return firstDate.localeCompare(secondDate) || first.index - second.index;
+    });
 
-  plannerData.subjects.forEach((subject) => {
-    const matchingTasks = plannerData.tasks
-      .map((task, index) => ({ task, index }))
-      .filter(({ task }) => (task.subject || task.subjectName) === subject);
+  sortedTasks.forEach(({ task, index }) => {
+    const item = document.createElement('article');
+    item.className = 'task-item';
+    item.dataset.index = index;
 
-    if (!matchingTasks.length) {
+    if (editingTaskIndex === index) {
+      item.append(createTaskEditForm(task, index));
+      taskList.append(item);
       return;
     }
 
-    const group = document.createElement('section');
-    group.className = 'task-group';
-    const heading = document.createElement('h3');
-    heading.textContent = subject;
-    const list = document.createElement('ul');
-    list.className = 'task-group-list';
+    const itemHeading = document.createElement('div');
+    itemHeading.className = 'task-item-heading';
+    const textBlock = document.createElement('div');
+    const title = document.createElement('h3');
+    title.className = 'task-item-title';
+    title.textContent = task.title;
+    const meta = document.createElement('div');
+    meta.className = 'task-meta';
+    const subject = document.createElement('span');
+    subject.className = 'task-subject';
+    subject.textContent = task.subject || task.subjectName || 'No subject';
+    const type = document.createElement('span');
+    type.className = 'task-type';
+    type.textContent = task.type;
+    const dueDate = document.createElement('time');
+    dueDate.className = 'task-due-date';
+    dueDate.dateTime = task.dueDate || '';
+    dueDate.textContent = formatDueDate(task.dueDate);
+    meta.append(subject, type, dueDate);
+    textBlock.append(title, meta);
 
-    matchingTasks.forEach(({ task, index }) => {
-      const item = document.createElement('li');
-      item.className = 'task-item';
-      item.dataset.index = index;
+    const actions = document.createElement('div');
+    actions.className = 'task-actions';
+    const editButton = makeSubjectButton('Edit', 'edit-task');
+    editButton.dataset.index = index;
+    editButton.setAttribute('aria-label', `Edit ${task.title}`);
+    const deleteButton = makeSubjectButton('Delete', 'delete-task', 'delete');
+    deleteButton.dataset.index = index;
+    deleteButton.setAttribute('aria-label', `Delete ${task.title}`);
+    actions.append(editButton, deleteButton);
+    itemHeading.append(textBlock, actions);
+    item.append(itemHeading);
 
-      if (editingTaskIndex === index) {
-        item.append(createTaskEditForm(task, index));
-        list.append(item);
-        return;
-      }
+    if (task.notes) {
+      const notes = document.createElement('p');
+      notes.className = 'task-notes';
+      notes.textContent = task.notes;
+      item.append(notes);
+    }
 
-      const itemHeading = document.createElement('div');
-      itemHeading.className = 'task-item-heading';
-      const textBlock = document.createElement('div');
-      const title = document.createElement('h4');
-      title.className = 'task-item-title';
-      title.textContent = task.title;
-      const type = document.createElement('span');
-      type.className = 'task-type';
-      type.textContent = task.type;
-      textBlock.append(title, type);
-
-      const actions = document.createElement('div');
-      actions.className = 'task-actions';
-      const editButton = makeSubjectButton('Edit', 'edit-task');
-      editButton.dataset.index = index;
-      editButton.setAttribute('aria-label', `Edit ${task.title}`);
-      const deleteButton = makeSubjectButton('Delete', 'delete-task', 'delete');
-      deleteButton.dataset.index = index;
-      deleteButton.setAttribute('aria-label', `Delete ${task.title}`);
-      actions.append(editButton, deleteButton);
-      itemHeading.append(textBlock, actions);
-      item.append(itemHeading);
-
-      if (task.notes) {
-        const notes = document.createElement('p');
-        notes.className = 'task-notes';
-        notes.textContent = task.notes;
-        item.append(notes);
-      }
-
-      list.append(item);
-    });
-
-    group.append(heading, list);
-    taskList.append(group);
+    taskList.append(item);
   });
 }
 
@@ -270,6 +288,7 @@ function addTask(event) {
   const title = form.elements.title.value.trim();
   const subject = form.elements.subject.value;
   const type = form.elements.type.value;
+  const dueDate = form.elements.dueDate.value;
 
   if (!title) {
     showTaskMessage('Please enter a task title.');
@@ -289,10 +308,17 @@ function addTask(event) {
     return;
   }
 
+  if (!dueDate) {
+    showTaskMessage('Please choose a due date.');
+    form.elements.dueDate.focus();
+    return;
+  }
+
   plannerData.tasks.push({
     title,
     subject,
     type,
+    dueDate,
     notes: form.elements.notes.value.trim()
   });
   saveData(plannerData);
@@ -315,6 +341,7 @@ function editTask(event) {
   const title = form.elements.title.value.trim();
   const subject = form.elements.subject.value;
   const type = form.elements.type.value;
+  const dueDate = form.elements.dueDate.value;
 
   if (!title) {
     showTaskMessage('Please enter a task title.');
@@ -334,11 +361,18 @@ function editTask(event) {
     return;
   }
 
+  if (!dueDate) {
+    showTaskMessage('Please choose a due date.');
+    form.elements.dueDate.focus();
+    return;
+  }
+
   plannerData.tasks[taskIndex] = {
     ...plannerData.tasks[taskIndex],
     title,
     subject,
     type,
+    dueDate,
     notes: form.elements.notes.value.trim()
   };
   editingTaskIndex = null;

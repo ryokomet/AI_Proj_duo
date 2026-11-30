@@ -52,6 +52,8 @@
         <form class="task-form" id="task-form">
           <label for="task-title">Task title</label>
           <input id="task-title" name="title" type="text" maxlength="100" placeholder="e.g. Read chapter 4">
+          <label for="task-due-date">Due date</label>
+          <input id="task-due-date" name="dueDate" type="date" required>
           <div class="task-form-row">
             <div class="task-field">
               <label for="task-subject">Subject</label>
@@ -73,7 +75,7 @@
           <button class="primary-button task-submit" type="submit">Add task</button>
         </form>
         <p class="form-message" id="task-message" aria-live="polite"></p>
-        <div class="task-list" id="task-list" aria-label="Tasks by subject"></div>
+        <div class="task-list" id="task-list" aria-label="Tasks sorted by due date with subject labels"></div>
       </main>
     </div>
 

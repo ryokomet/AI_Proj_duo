@@ -299,18 +299,14 @@ h2 {
   text-align: center;
 }
 
-.task-group h3 {
-  margin: 0 0 10px;
-  color: var(--green-dark);
-  font-family: 'Manrope', 'DM Sans', Arial, sans-serif;
-  font-size: 1rem;
-}
-
-.task-group-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .task-item { padding: 14px; border: 1px solid var(--line); border-radius: 11px; background: #fff; }
 .task-item-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .task-item-title { margin: 0; overflow-wrap: anywhere; font-size: 0.95rem; font-weight: 700; }
-.task-type { display: inline-block; margin-top: 6px; color: var(--green); font-size: 0.75rem; font-weight: 700; text-transform: capitalize; }
+.task-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 8px; }
+.task-subject, .task-type, .task-due-date { display: inline-block; border-radius: 99px; padding: 4px 9px; font-size: 0.75rem; font-weight: 700; }
+.task-subject { background: var(--green-soft); color: var(--green-dark); }
+.task-type { background: #f0f2f0; color: #59675f; text-transform: capitalize; }
+.task-due-date { background: #fff4e4; color: #805723; }
 .task-notes { margin: 10px 0 0; color: var(--muted); font-size: 0.85rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 .task-actions { display: flex; flex: 0 0 auto; gap: 5px; }
 .edit-task-form { margin-top: 12px; }
