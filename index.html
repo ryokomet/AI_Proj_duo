@@ -35,7 +35,13 @@
           <p class="eyebrow">Stay organized</p>
           <h2 id="subjects-title">Subjects</h2>
         </div>
-        <p class="empty-message">Your subjects will appear here.</p>
+        <form class="subject-form" id="subject-form">
+          <label class="visually-hidden" for="subject-name">Subject name</label>
+          <input id="subject-name" name="subjectName" type="text" placeholder="e.g. Biology" maxlength="60">
+          <button class="primary-button" type="submit">Add subject</button>
+        </form>
+        <p class="form-message" id="subject-message" aria-live="polite"></p>
+        <ul class="subject-list" id="subject-list" aria-label="Your subjects"></ul>
       </aside>
 
       <main class="panel tasks-panel" aria-labelledby="tasks-title">

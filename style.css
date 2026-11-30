@@ -134,6 +134,116 @@ h2 {
   text-align: center;
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.subject-form, .edit-subject-form {
+  display: grid;
+  gap: 10px;
+}
+
+.subject-form input, .edit-subject-form input {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid #dce4de;
+  border-radius: 9px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+
+.subject-form input:focus, .edit-subject-form input:focus {
+  outline: 3px solid rgba(52, 122, 99, 0.18);
+  border-color: var(--green);
+}
+
+.primary-button, .subject-action {
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary-button {
+  min-height: 40px;
+  padding: 9px 14px;
+  background: var(--green);
+  color: white;
+}
+
+.primary-button:hover { background: var(--green-dark); }
+
+.form-message {
+  min-height: 1.4em;
+  margin: 10px 0 4px;
+  color: #a0443f;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.form-message:empty { min-height: 0; }
+
+.subject-list {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.subject-list:empty::before {
+  display: block;
+  padding: 17px 12px;
+  border: 1px dashed #d9e2dc;
+  border-radius: 10px;
+  background: #fbfcfb;
+  color: var(--muted);
+  content: "Your subjects will appear here.";
+  font-size: 0.85rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.subject-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.subject-name { overflow-wrap: anywhere; font-size: 0.9rem; font-weight: 600; }
+.subject-actions { display: flex; flex: 0 0 auto; gap: 5px; }
+
+.subject-action {
+  padding: 6px 8px;
+  background: var(--green-soft);
+  color: var(--green-dark);
+}
+
+.subject-action:hover { background: #dcebe2; }
+.subject-action.delete { background: #fbefed; color: #994a43; }
+.subject-action.delete:hover { background: #f5dfdc; }
+
+.edit-subject-form { width: 100%; }
+.edit-subject-actions { display: flex; gap: 7px; }
+.edit-subject-actions .primary-button { min-height: 34px; }
+.subject-action.cancel { background: #f0f2f0; color: #53615a; }
+
 .site-footer {
   padding: 24px 4px 0;
   color: #87938c;
